@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gaokao.assistant.mapper.CollegeMapper">
+  <select id="listByUniversity" parameterType="long" resultType="com.gaokao.assistant.model.Entities$College">
+    SELECT id, university_id AS universityId, name, alias
+    FROM college
+    WHERE university_id = #{universityId}
+    ORDER BY name
+  </select>
+
+  <select id="findById" parameterType="long" resultType="com.gaokao.assistant.model.Entities$College">
+    SELECT id, university_id AS universityId, name, alias
+    FROM college
+    WHERE id = #{id}
+  </select>
+
+  <select id="findMajorsByCollegeId" parameterType="long" resultType="com.gaokao.assistant.model.Entities$CollegeMajor">
+    SELECT id, college_id AS collegeId, major_id AS majorId, name_local AS nameLocal, degree_awarded AS degreeAwarded
+    FROM college_major
+    WHERE college_id = #{collegeId}
+    ORDER BY name_local
+  </select>
+
+  <insert id="insert" parameterType="com.gaokao.assistant.model.Entities$College" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO college (university_id, name, alias)
+    VALUES (#{universityId}, #{name}, #{alias})
+  </insert>
+
+  <select id="findByNameAndUniversityId" resultType="com.gaokao.assistant.model.Entities$College">
+    SELECT id, university_id AS universityId, name, alias
+    FROM college
+    WHERE name = #{name} AND university_id = #{universityId}
+  </select>
+
+  <update id="update" parameterType="com.gaokao.assistant.model.Entities$College">
+    UPDATE college
+    SET university_id = #{universityId}, name = #{name}, alias = #{alias}
+    WHERE id = #{id}
+  </update>
+
+  <delete id="delete" parameterType="long">
+    DELETE FROM college WHERE id = #{id}
+  </delete>
+
+  <select id="listAdmin" resultType="com.gaokao.assistant.model.Entities$CollegeView">
+    SELECT c.id, c.university_id AS universityId, c.name, c.alias, u.name AS universityName
+    FROM college c
+    LEFT JOIN university u ON c.university_id = u.id
+    <where>
+      <if test="keyword != null and keyword != ''">
+        AND (c.name LIKE CONCAT('%', #{keyword}, '%') OR u.name LIKE CONCAT('%', #{keyword}, '%'))
+      </if>
+    </where>
+    ORDER BY u.name, c.name
+    LIMIT 100
+  </select>
+</mapper>

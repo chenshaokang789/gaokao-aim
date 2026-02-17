@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gaokao.assistant.mapper.SearchMapper">
+  <resultMap id="SearchResultMap" type="com.gaokao.assistant.model.Entities$SearchMajorResult">
+    <association property="university" javaType="com.gaokao.assistant.model.Entities$University">
+      <id column="u_id" property="id"/>
+      <result column="u_name" property="name"/>
+      <result column="u_province" property="province"/>
+      <result column="u_city" property="city"/>
+      <result column="u_is985" property="is985"/>
+      <result column="u_is211" property="is211"/>
+      <result column="u_double" property="doubleFirstClass"/>
+      <result column="u_type" property="type"/>
+    </association>
+    <association property="college" javaType="com.gaokao.assistant.model.Entities$College">
+      <id column="c_id" property="id"/>
+      <result column="c_university_id" property="universityId"/>
+      <result column="c_name" property="name"/>
+      <result column="c_alias" property="alias"/>
+    </association>
+    <association property="collegeMajor" javaType="com.gaokao.assistant.model.Entities$CollegeMajor">
+      <id column="cm_id" property="id"/>
+      <result column="cm_college_id" property="collegeId"/>
+      <result column="cm_major_id" property="majorId"/>
+      <result column="cm_name_local" property="nameLocal"/>
+      <result column="cm_degree" property="degreeAwarded"/>
+    </association>
+    <association property="latestCutoff" javaType="com.gaokao.assistant.model.Entities$Cutoff">
+      <id column="co_id" property="id"/>
+      <result column="co_college_major_id" property="collegeMajorId"/>
+      <result column="co_province" property="province"/>
+      <result column="co_year" property="year"/>
+      <result column="co_subject_track" property="subjectTrack"/>
+      <result column="co_batch" property="batch"/>
+      <result column="co_min_score" property="minScore"/>
+      <result column="co_min_rank" property="minRank"/>
+    </association>
+  </resultMap>
+  <select id="search" resultMap="SearchResultMap">
+    SELECT
+      u.id AS u_id, u.name AS u_name, u.province AS u_province, u.city AS u_city,
+      u.is_985 AS u_is985, u.is_211 AS u_is211, u.double_first_class AS u_double, u.type AS u_type,
+      c.id AS c_id, c.university_id AS c_university_id, c.name AS c_name, c.alias AS c_alias,
+      cm.id AS cm_id, cm.college_id AS cm_college_id, cm.major_id AS cm_major_id, cm.name_local AS cm_name_local, cm.degree_awarded AS cm_degree,
+      co.id AS co_id, co.college_major_id AS co_college_major_id, co.province AS co_province, co.year AS co_year,
+      co.subject_track AS co_subject_track, co.batch AS co_batch, co.min_score AS co_min_score, co.min_rank AS co_min_rank
+    FROM college_major cm
+    JOIN college c ON cm.college_id = c.id
+    JOIN university u ON c.university_id = u.id
+    LEFT JOIN (
+      SELECT x.* FROM cutoff x
+      WHERE (x.college_major_id, x.year) IN (
+        SELECT college_major_id, MAX(year) FROM cutoff GROUP BY college_major_id
+      )
+    ) co ON co.college_major_id = cm.id
+    <where>
+      <if test="keyword != null and keyword != ''">
+        AND (cm.name_local LIKE CONCAT('%', #{keyword}, '%') OR u.name LIKE CONCAT('%', #{keyword}, '%') OR c.name LIKE CONCAT('%', #{keyword}, '%'))
+      </if>
+      <if test="province != null and province != ''">
+        AND (co.province = #{province} OR co.province IS NULL)
+      </if>
+      <if test="subjectTrack != null and subjectTrack != ''">
+        AND (co.subject_track = #{subjectTrack} OR co.subject_track IS NULL)
+      </if>
+    </where>
+    ORDER BY u.name, c.name, cm.name_local
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+</mapper>

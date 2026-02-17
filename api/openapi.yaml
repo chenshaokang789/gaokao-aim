@@ -1,0 +1,355 @@
+openapi: 3.0.3
+info:
+  title: Gaokao Assistant API
+  version: 0.1.0
+  description: 高考志愿辅助 API
+servers:
+  - url: http://localhost:3000
+paths:
+  /universities:
+    get:
+      summary: 列出学校
+      parameters:
+        - name: province
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: keyword
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/University'
+  /universities/{id}/colleges:
+    get:
+      summary: 列出学校下的学院
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/College'
+  /colleges/{id}/majors:
+    get:
+      summary: 列出学院下的专业
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CollegeMajor'
+  /cutoffs:
+    get:
+      summary: 查询专业分数线
+      parameters:
+        - name: universityId
+          in: query
+          schema:
+            type: integer
+        - name: collegeId
+          in: query
+          schema:
+            type: integer
+        - name: majorId
+          in: query
+          schema:
+            type: integer
+        - name: province
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+        - name: subjectTrack
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cutoff'
+  /admission-groups:
+    get:
+      summary: 查询专业组
+      parameters:
+        - name: universityId
+          in: query
+          schema:
+            type: integer
+        - name: province
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdmissionGroup'
+  /search/majors:
+    get:
+      summary: 检索专业
+      parameters:
+        - name: keyword
+          in: query
+          schema:
+            type: string
+        - name: province
+          in: query
+          schema:
+            type: string
+        - name: subjectTrack
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SearchMajorResult'
+  /match:
+    post:
+      summary: 生成冲稳保匹配
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchResponse'
+components:
+  schemas:
+    University:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        province:
+          type: string
+        city:
+          type: string
+        is985:
+          type: boolean
+        is211:
+          type: boolean
+        doubleFirstClass:
+          type: boolean
+        type:
+          type: string
+        badges:
+          type: array
+          items:
+            type: string
+    College:
+      type: object
+      properties:
+        id:
+          type: integer
+        universityId:
+          type: integer
+        name:
+          type: string
+        alias:
+          type: string
+    Major:
+      type: object
+      properties:
+        id:
+          type: integer
+        moeCode:
+          type: string
+        nameStd:
+          type: string
+        disciplineCategory:
+          type: string
+        subCategory:
+          type: string
+    CollegeMajor:
+      type: object
+      properties:
+        id:
+          type: integer
+        collegeId:
+          type: integer
+        majorId:
+          type: integer
+        nameLocal:
+          type: string
+        degreeAwarded:
+          type: string
+    Cutoff:
+      type: object
+      properties:
+        id:
+          type: integer
+        collegeMajorId:
+          type: integer
+        province:
+          type: string
+        year:
+          type: integer
+        subjectTrack:
+          type: string
+        batch:
+          type: string
+        minScore:
+          type: integer
+        minRank:
+          type: integer
+        avgScore:
+          type: integer
+        maxScore:
+          type: integer
+        minScoreDiffToControl:
+          type: integer
+        admittedCount:
+          type: integer
+    AdmissionGroup:
+      type: object
+      properties:
+        id:
+          type: integer
+        universityId:
+          type: integer
+        province:
+          type: string
+        year:
+          type: integer
+        groupCode:
+          type: string
+        groupName:
+          type: string
+        subjectRequirements:
+          type: object
+          additionalProperties: true
+    GroupOffer:
+      type: object
+      properties:
+        id:
+          type: integer
+        admissionGroupId:
+          type: integer
+        collegeMajorId:
+          type: integer
+        tuition:
+          type: integer
+        planQuota:
+          type: integer
+    SearchMajorResult:
+      type: object
+      properties:
+        university:
+          $ref: '#/components/schemas/University'
+        college:
+          $ref: '#/components/schemas/College'
+        collegeMajor:
+          $ref: '#/components/schemas/CollegeMajor'
+        latestCutoff:
+          $ref: '#/components/schemas/Cutoff'
+    MatchRequest:
+      type: object
+      properties:
+        province:
+          type: string
+        year:
+          type: integer
+        subjectTrack:
+          type: string
+        score:
+          type: integer
+        rank:
+          type: integer
+        constraints:
+          type: object
+          additionalProperties: true
+    MatchItem:
+      type: object
+      properties:
+        category:
+          type: string
+        university:
+          $ref: '#/components/schemas/University'
+        college:
+          $ref: '#/components/schemas/College'
+        collegeMajor:
+          $ref: '#/components/schemas/CollegeMajor'
+        minRank:
+          type: integer
+        minScore:
+          type: integer
+        explanation:
+          type: string
+    MatchResponse:
+      type: object
+      properties:
+        chong:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchItem'
+        wen:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchItem'
+        bao:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchItem'

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gaokao.assistant.mapper.AdmissionGroupMapper">
+  <select id="list" resultType="com.gaokao.assistant.model.Entities$AdmissionGroup">
+    SELECT id, university_id AS universityId, province, year_ AS year, group_code AS groupCode, group_name AS groupName
+    FROM admission_group
+    <where>
+      <if test="universityId != null">
+        AND university_id = #{universityId}
+      </if>
+      <if test="province != null and province != ''">
+        AND province = #{province}
+      </if>
+      <if test="year != null">
+        AND year_ = #{year}
+      </if>
+    </where>
+    ORDER BY year_ DESC, group_code
+    LIMIT 100
+  </select>
+</mapper>

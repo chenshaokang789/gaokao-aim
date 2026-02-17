@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gaokao.assistant.mapper.MajorMapper">
+  <select id="listByCollege" parameterType="long" resultType="com.gaokao.assistant.model.Entities$CollegeMajor">
+    SELECT id, college_id AS collegeId, major_id AS majorId, name_local AS nameLocal, degree_awarded AS degreeAwarded
+    FROM college_major
+    WHERE college_id = #{collegeId}
+    ORDER BY name_local
+  </select>
+
+  <insert id="insertMajor" parameterType="com.gaokao.assistant.model.Entities$Major" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO major (moe_code, name_std, discipline_category, sub_category)
+    VALUES (#{moeCode}, #{nameStd}, #{disciplineCategory}, #{subCategory})
+  </insert>
+
+  <select id="findByNameStd" parameterType="string" resultType="com.gaokao.assistant.model.Entities$Major">
+    SELECT id, moe_code AS moeCode, name_std AS nameStd, discipline_category AS disciplineCategory, sub_category AS subCategory
+    FROM major
+    WHERE name_std = #{nameStd}
+  </select>
+
+  <insert id="insertCollegeMajor" parameterType="com.gaokao.assistant.model.Entities$CollegeMajor" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO college_major (college_id, major_id, name_local, degree_awarded)
+    VALUES (#{collegeId}, #{majorId}, #{nameLocal}, #{degreeAwarded})
+  </insert>
+
+  <select id="findCollegeMajorByCollegeAndMajor" resultType="com.gaokao.assistant.model.Entities$CollegeMajor">
+    SELECT id, college_id AS collegeId, major_id AS majorId, name_local AS nameLocal, degree_awarded AS degreeAwarded
+    FROM college_major
+    WHERE college_id = #{collegeId} AND major_id = #{majorId}
+  </select>
+</mapper>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gaokao.assistant.mapper.CutoffMapper">
+  <select id="list" resultType="com.gaokao.assistant.model.Entities$Cutoff">
+    SELECT id, college_major_id AS collegeMajorId, province, year_ AS year, subject_track AS subjectTrack, batch,
+           min_score AS minScore, min_rank AS minRank
+    FROM cutoff
+    <where>
+      <if test="collegeId != null">
+        AND college_major_id IN (SELECT id FROM college_major WHERE college_id = #{collegeId})
+      </if>
+      <if test="majorId != null">
+        AND college_major_id IN (SELECT id FROM college_major WHERE major_id = #{majorId})
+      </if>
+      <if test="universityId != null">
+        AND college_major_id IN (
+          SELECT cm.id FROM college_major cm JOIN college c ON cm.college_id = c.id
+          WHERE c.university_id = #{universityId}
+        )
+      </if>
+      <if test="province != null and province != ''">
+        AND province = #{province}
+      </if>
+      <if test="year != null">
+        AND year_ = #{year}
+      </if>
+      <if test="subjectTrack != null and subjectTrack != ''">
+        AND subject_track = #{subjectTrack}
+      </if>
+    </where>
+    ORDER BY year_ DESC, min_rank
+    LIMIT 100
+  </select>
+
+  <insert id="insert" parameterType="com.gaokao.assistant.model.Entities$Cutoff" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO cutoff (college_major_id, province, year_, subject_track, batch, min_score, min_rank)
+    VALUES (#{collegeMajorId}, #{province}, #{year}, #{subjectTrack}, #{batch}, #{minScore}, #{minRank})
+  </insert>
+
+  <update id="update" parameterType="com.gaokao.assistant.model.Entities$Cutoff">
+    UPDATE cutoff
+    SET college_major_id = #{collegeMajorId}, province = #{province}, year_ = #{year},
+        subject_track = #{subjectTrack}, batch = #{batch}, min_score = #{minScore}, min_rank = #{minRank}
+    WHERE id = #{id}
+  </update>
+
+  <delete id="delete" parameterType="long">
+    DELETE FROM cutoff WHERE id = #{id}
+  </delete>
+
+  <select id="findById" resultType="com.gaokao.assistant.model.Entities$Cutoff">
+    SELECT id, college_major_id AS collegeMajorId, province, year_ AS year, subject_track AS subjectTrack, batch,
+           min_score AS minScore, min_rank AS minRank
+    FROM cutoff
+    WHERE id = #{id}
+  </select>
+
+  <select id="listAdmin" resultType="com.gaokao.assistant.model.Entities$CutoffView">
+    SELECT cu.id, cu.college_major_id AS collegeMajorId, cu.province, cu.year_ AS year, cu.subject_track AS subjectTrack,
+           cu.batch, cu.min_score AS minScore, cu.min_rank AS minRank,
+           u.name AS universityName, c.name AS collegeName, cm.name_local AS majorName
+    FROM cutoff cu
+    JOIN college_major cm ON cu.college_major_id = cm.id
+    JOIN college c ON cm.college_id = c.id
+    JOIN university u ON c.university_id = u.id
+    <where>
+      <if test="keyword != null and keyword != ''">
+        AND (u.name LIKE CONCAT('%', #{keyword}, '%') OR c.name LIKE CONCAT('%', #{keyword}, '%') OR cm.name_local LIKE CONCAT('%', #{keyword}, '%'))
+      </if>
+    </where>
+    ORDER BY cu.year_ DESC, u.name
+    LIMIT 100
+  </select>
+</mapper>
